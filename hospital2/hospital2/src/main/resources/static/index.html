@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Appointment Booking</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background:#f4f7fb;
+        }
+
+        /* NAVBAR */
+
+        .nav-bar{
+            width:100%;
+            height:75px;
+            background: #F4D6CC;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:0 40px;
+        }
+
+        .logo{
+            color:white;
+            font-size:28px;
+            font-weight:700;
+        }
+
+        .nav-btns{
+            display:flex;
+            gap:15px;
+        }
+
+        .nav-btns button{
+            padding:12px 25px;
+            border:none;
+            border-radius:30px;
+            background:white;
+            color:#0077ff;
+            font-weight:600;
+            cursor:pointer;
+        }
+
+        /* HERO */
+
+        .hero{
+            padding:50px;
+            text-align:center;
+        }
+
+        .hero h1{
+            font-size:50px;
+            color:#0f172a;
+            margin-bottom:20px;
+        }
+
+        .hero p{
+            font-size:18px;
+            color:#475569;
+        }
+
+        /* LOGIN BOX */
+
+        #container{
+            display:none;
+            position:fixed;
+            top:90px;
+            right:40px;
+            width:350px;
+            background:white;
+            padding:25px;
+            border-radius:20px;
+            box-shadow:0 10px 25px rgba(0,0,0,0.2);
+            z-index:1000;
+        }
+
+        #container h2{
+            text-align:center;
+            color:#0077ff;
+            margin-bottom:20px;
+        }
+
+        #container input{
+            width:100%;
+            padding:12px;
+            margin:10px 0;
+            border:1px solid #ccc;
+            border-radius:10px;
+        }
+
+        #container button{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            background:#0077ff;
+            color:white;
+            cursor:pointer;
+        }
+
+        #resultBox{
+            width: 600px;
+            margin-left: 350px;
+            margin-right: 100px;
+            margin-top: 10px;
+            background:#f8fafc;
+            padding:15px;
+            border-radius:10px;
+            font-size: larger;
+            justify-content: center;
+
+
+        }
+
+        /* FORM */
+
+        .form-section{
+            display:flex;
+            justify-content:center;
+            padding:40px;
+        }
+
+        .form-card{
+            width:100%;
+            max-width:700px;
+            background:white;
+            padding:30px;
+            border-radius:20px;
+            box-shadow:0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .form-card h2{
+            text-align:center;
+            margin-bottom:20px;
+            color:#0077ff;
+        }
+
+        form{
+            display:flex;
+            flex-direction:column;
+            gap:15px;
+        }
+
+        form input,
+        form select,
+        form textarea{
+            padding:14px;
+            border-radius:10px;
+            border:1px solid #dbe4f0;
+            outline:none;
+        }
+
+        form textarea{
+            resize:none;
+        }
+
+        form button{
+            padding:15px;
+            border:none;
+            border-radius:10px;
+            background:linear-gradient(90deg,#0077ff,#00b7ff);
+            color:white;
+            font-size:16px;
+            cursor:pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="nav-bar">
+
+    <div class="logo">
+        Hospital
+    </div>
+
+    <div class="nav-btns">
+
+        <button id="bookingBtn">
+            Booking Details
+        </button>
+
+        <button id="adminBtn">
+            Admin Login
+        </button>
+
+    </div>
+
+</nav>
+
+<!-- HERO -->
+
+<div class="hero">
+
+    <h1>Hospital Appointment Booking</h1>
+
+    <p>
+        Book appointments quickly and securely.
+    </p>
+
+</div>
+<div id="resultBox"></div>
+<!-- LOGIN / SEARCH BOX -->
+
+<div id="container">
+
+    <h2 id="boxTitle">
+        Booking Details
+    </h2>
+
+    <!-- BOOKING SEARCH -->
+
+    <div id="bookingSection">
+
+        <input type="text"
+               placeholder="Patient Name"
+               id="searchName">
+
+        <input type="email"
+               placeholder="Patient Email"
+               id="searchEmail">
+
+        <button onclick="findPatient()">
+            Confirm
+        </button>
+
+    </div>
+
+
+    <!-- ADMIN LOGIN -->
+
+    <div id="adminSection" style="display:none;">
+
+        <input type="text"
+               placeholder="Admin Username"
+               id="adminName">
+
+        <input type="password"
+               placeholder="Admin Password"
+               id="adminPass">
+
+        <button onclick="showPatients()">
+            Login
+        </button>
+
+    </div>
+
+</div>
+
+<!-- FORM -->
+
+<div class="form-section">
+
+    <div class="form-card">
+
+        <h2>Book Appointment</h2>
+
+        <form>
+
+            <input type="text"
+                   placeholder="Patient Name"
+                   id="pname">
+
+            <input type="email"
+                   placeholder="Patient Email"
+                   id="pemail">
+
+            <input type="number"
+                   placeholder="Age"
+                   id="page">
+
+            <input type="text"
+                   placeholder="Guardian Name"
+                   id="gname">
+
+            <select id="relationship">
+
+                <option value="">
+                    Relationship
+                </option>
+
+                <option>Father</option>
+                <option>Mother</option>
+                <option>Brother</option>
+                <option>Sister</option>
+                <option>Guardian</option>
+
+            </select>
+
+            <input type="tel"
+                   placeholder="Guardian Phone"
+                   id="gphone">
+
+            <select id="doctorName">
+
+                <option value="">
+                    Select Doctor
+                </option>
+
+                <option>Dr. Ram - ENT</option>
+                <option>Dr. Kumar - Neurologist</option>
+                <option>Dr. Priya - Dentist</option>
+
+            </select>
+
+            <input type="date"
+                   id="pdate">
+
+            <textarea rows="4"
+                      placeholder="Reason"
+                      id="preson"></textarea>
+
+            <button type="button"
+                    onclick="btnbooking()">
+
+                Book Appointment
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+    /* SHOW BOX */
+    let container =
+        document.getElementById("container");
+
+    let bookingBtn =
+        document.getElementById("bookingBtn");
+
+    let adminBtn =
+        document.getElementById("adminBtn");
+
+    let bookingSection =
+        document.getElementById("bookingSection");
+
+    let adminSection =
+        document.getElementById("adminSection");
+
+    let boxTitle =
+        document.getElementById("boxTitle");
+
+    let resultBox =
+        document.getElementById("resultBox");
+
+    /* BOOKING BUTTON */
+
+    bookingBtn.addEventListener("click",()=>{
+
+        /* IF ALREADY OPEN -> CLOSE */
+
+        if(
+            container.style.display === "block" &&
+
+            bookingSection.style.display === "block"
+        ){
+
+            container.style.display = "none";
+            boxTitle.innerText = "";
+
+            resultBox.innerHTML = "";
+
+
+            return;
+
+        }
+
+        /* OTHERWISE OPEN */
+
+        container.style.display = "block";
+
+        bookingSection.style.display = "block";
+
+        adminSection.style.display = "none";
+
+        boxTitle.innerText = "Booking Details";
+
+    });
+
+    /* ADMIN BUTTON */
+
+    adminBtn.addEventListener("click",()=>{
+
+        /* IF ALREADY OPEN -> CLOSE */
+
+        if(
+            container.style.display === "block" &&
+
+            adminSection.style.display === "block"
+        ){
+
+            container.style.display = "none";
+            boxTitle.innerText = "";
+
+            return;
+
+        }
+
+        /* OTHERWISE OPEN */
+
+        container.style.display = "block";
+
+        bookingSection.style.display = "none";
+
+        adminSection.style.display = "block";
+
+        boxTitle.innerText = "Admin Login";
+
+    });
+
+    /* STORAGE */
+
+    let patients =
+        JSON.parse(localStorage.getItem("patients")) || [];
+
+    /* BOOKING */
+
+    function btnbooking(){
+
+        let patient = {
+
+            patientName:
+            document.getElementById("pname").value,
+
+            patientEmail:
+            document.getElementById("pemail").value,
+
+            patientAge:
+            document.getElementById("page").value,
+
+            guardianName:
+            document.getElementById("gname").value,
+
+            relationship:
+            document.getElementById("relationship").value,
+
+            guardianPhone:
+            document.getElementById("gphone").value,
+
+            doctorName:
+            document.getElementById("doctorName").value,
+
+            patientDate:
+            document.getElementById("pdate").value,
+
+            patientReason:
+            document.getElementById("preson").value
+
+        };
+
+        if(
+            patient.patientName === "" ||
+            patient.patientEmail === "" ||
+            patient.patientAge === "" ||
+            patient.guardianName === "" ||
+            patient.relationship === "" ||
+            patient.guardianPhone === "" ||
+            patient.doctorName === "" ||
+            patient.patientDate === ""
+        ){
+
+            alert("Please Fill All Fields");
+
+            return;
+        }
+
+        patients.push(patient);
+
+        localStorage.setItem(
+            "patients",
+            JSON.stringify(patients)
+        );
+
+        alert("Appointment Booked Successfully");
+
+        document.querySelector("form").reset();
+
+    }
+
+    /* FIND PATIENT */
+
+    function findPatient(){
+
+        let searchName =
+            document.getElementById("searchName")
+                .value
+                .toLowerCase();
+
+        let searchEmail =
+            document.getElementById("searchEmail")
+                .value
+                .toLowerCase();
+
+        let patients =
+            JSON.parse(localStorage.getItem("patients")) || [];
+
+        let result =
+            patients.find((patient)=>{
+
+                return(
+
+                    patient.patientName.toLowerCase() === searchName &&
+
+                    patient.patientEmail.toLowerCase() === searchEmail
+
+                );
+
+            });
+
+        let resultBox =
+            document.getElementById("resultBox");
+
+        if(result){
+
+            resultBox.innerHTML = `
+
+        <h3>Patient Details</h3>
+
+        <p><b>Name:</b> ${result.patientName}</p>
+
+        <p><b>Email:</b> ${result.patientEmail}</p>
+
+        <p><b>Age:</b> ${result.patientAge}</p>
+
+        <p><b>Guardian:</b> ${result.guardianName}</p>
+
+        <p><b>Relationship:</b> ${result.relationship}</p>
+
+        <p><b>Phone:</b> ${result.guardianPhone}</p>
+
+        <p><b>Doctor:</b> ${result.doctorName}</p>
+
+        <p><b>Date:</b> ${result.patientDate}</p>
+
+        <p><b>Reason:</b> ${result.patientReason}</p>
+
+        `;
+
+        }else{
+
+            resultBox.innerHTML = `
+        <p style="color:red;">
+            Patient Not Found
+        </p>
+        `;
+
+        }
+
+    }
+
+    /* ADMIN LOGIN */
+
+    function showPatients(){
+
+        let user =
+            document.getElementById("adminName").value;
+
+        let pass =
+            document.getElementById("adminPass").value;
+
+        if(user === "dhinesh" && pass === "1234"){
+
+            window.location.href = "details.html";
+
+        }else{
+
+            alert("Wrong Username or Password");
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>

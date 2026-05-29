@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Admin Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background:#eef2ff;
+            padding:30px;
+        }
+
+        .container{
+            max-width:1300px;
+            margin:auto;
+        }
+
+        .header{
+            background:#2563eb;
+            color:white;
+            padding:30px;
+            border-radius:20px;
+            margin-bottom:25px;
+        }
+
+        .header h1{
+            font-size:35px;
+        }
+
+        .search-box{
+            margin-bottom:25px;
+        }
+
+        .search-box input{
+            width:100%;
+            padding:16px;
+            border:none;
+            border-radius:14px;
+            outline:none;
+        }
+
+        .cards{
+            display:grid;
+            grid-template-columns:
+    repeat(auto-fit,minmax(320px,1fr));
+            gap:20px;
+        }
+
+        .card{
+            background:white;
+            padding:25px;
+            border-radius:20px;
+            box-shadow:0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .card h2{
+            color:#2563eb;
+            margin-bottom:15px;
+        }
+
+        .info{
+            margin-bottom:10px;
+        }
+
+        .buttons{
+            margin-top:20px;
+            display:flex;
+            gap:10px;
+        }
+
+        button{
+            border:none;
+            padding:12px 18px;
+            border-radius:10px;
+            cursor:pointer;
+            color:white;
+        }
+
+        .view-btn{
+            background:#2563eb;
+        }
+
+        .delete-btn{
+            background:#ef4444;
+        }
+
+        .full-details{
+            display:none;
+            margin-top:15px;
+            border-top:1px solid #ddd;
+            padding-top:15px;
+        }
+
+        .empty{
+            background:white;
+            padding:40px;
+            text-align:center;
+            border-radius:20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>
+            Hospital Admin Dashboard
+        </h1>
+
+    </div>
+
+    <div class="search-box">
+
+        <input type="text"
+               id="searchInput"
+               placeholder="Search Patient...">
+
+    </div>
+
+    <div class="cards"
+         id="cards"></div>
+
+</div>
+
+<script>
+
+    let patients =
+        JSON.parse(localStorage.getItem("patients")) || [];
+
+    let cards =
+        document.getElementById("cards");
+
+    /* DISPLAY */
+
+    function displayPatients(){
+
+        cards.innerHTML = "";
+
+        if(patients.length === 0){
+
+            cards.innerHTML = `
+        <div class="empty">
+            No Patients Found
+        </div>
+        `;
+
+            return;
+        }
+
+        patients.forEach((patient,index)=>{
+
+            cards.innerHTML += `
+
+        <div class="card">
+
+            <h2>
+                ${patient.patientName}
+            </h2>
+
+            <div class="info">
+                <b>Doctor:</b>
+                ${patient.doctorName}
+            </div>
+
+            <div class="info">
+                <b>Date:</b>
+                ${patient.patientDate}
+            </div>
+
+            <div class="buttons">
+
+                <button class="view-btn"
+                onclick="toggleDetails(${index})">
+
+                    View Details
+
+                </button>
+
+                <button class="delete-btn"
+                onclick="deletePatient(${index})">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+            <div class="full-details"
+            id="details-${index}">
+
+                <p>
+                    <b>Email:</b>
+                    ${patient.patientEmail}
+                </p>
+
+                <p>
+                    <b>Age:</b>
+                    ${patient.patientAge}
+                </p>
+
+                <p>
+                    <b>Guardian:</b>
+                    ${patient.guardianName}
+                </p>
+
+                <p>
+                    <b>Relationship:</b>
+                    ${patient.relationship}
+                </p>
+
+                <p>
+                    <b>Phone:</b>
+                    ${patient.guardianPhone}
+                </p>
+
+                <p>
+                    <b>Reason:</b>
+                    ${patient.patientReason}
+                </p>
+
+            </div>
+
+        </div>
+
+        `;
+
+        });
+
+    }
+
+    /* TOGGLE DETAILS */
+
+    function toggleDetails(index){
+
+        let details =
+            document.getElementById(`details-${index}`);
+
+        if(details.style.display === "block"){
+
+            details.style.display = "none";
+
+        }else{
+
+            details.style.display = "block";
+
+        }
+
+    }
+
+    /* DELETE */
+
+    function deletePatient(index){
+
+        let confirmDelete =
+            confirm("Delete Patient?");
+
+        if(confirmDelete){
+
+            patients.splice(index,1);
+
+            localStorage.setItem(
+                "patients",
+                JSON.stringify(patients)
+            );
+
+            displayPatients();
+
+        }
+
+    }
+
+    /* SEARCH */
+
+    let searchInput =
+        document.getElementById("searchInput");
+
+    searchInput.addEventListener("keyup",()=>{
+
+        let value =
+            searchInput.value.toLowerCase();
+
+        let allCards =
+            document.querySelectorAll(".card");
+
+        allCards.forEach((card)=>{
+
+            let text =
+                card.innerText.toLowerCase();
+
+            if(text.includes(value)){
+
+                card.style.display = "block";
+
+            }else{
+
+                card.style.display = "none";
+
+            }
+
+        });
+
+    });
+
+    /* LOAD */
+
+    displayPatients();
+
+</script>
+
+</body>
+</html>
